@@ -1,28 +1,44 @@
 
-import { Integer, Float, StrId, CodeId, Sexes } from "./base";
+import { BallotBoxResult } from "./ballotbox.results";
+import { IntegerT,  StrIdT, toObject, Parties } from "./base";
+import { BallotBox, BallotBoxMap, CandidateMap, Location, LocationMap,  } from "./structural.base";
 
 
 
-export type BoxResult = CodeId & {
-	votesInvalid: Integer,
-	votesValid: Integer,
-	votesBySex: Record<Sexes, Integer>,
-	votesByCandidate: Record<StrId, Integer>,
-	parityChecked: boolean,
+type ComputedBallotBoxResult = BallotBoxResult & {
+	votesByParty: Record<StrIdT, IntegerT>,
+	subRegionCode: StrIdT,
 };
 
-export function boxParityCheck(boxResult: BoxResult): boolean {
-	const votesBySex = boxResult.votesBySex;
-	if (votesBySex.male + votesBySex.female != boxResult.votesValid) {
-		return false;
-	};
-	const votedValid: Integer = Object.values(boxResult.votesByCandidate).reduce((cv, tv) => tv += cv, 0);
-	if (boxResult.votesValid != votedValid) {
-		return false;
-	};
-	return true;
+export const ComputedBallotBoxResultMap: Map<StrIdT, ComputedBallotBoxResult> = new Map();
+
+
+function computeBallotBox(boxResult: BallotBoxResult): ComputedBallotBoxResult {
+	const ballotbox: BallotBox = BallotBoxMap.get(boxResult.code)!;
+	const location: Location = LocationMap.get(ballotbox.locationCode)!;
+	const partyVotes: Record<string, IntegerT> = toObject(Parties);
+	Object.entries(boxResult.votesByCandidate).forEach(([candidateCode, candidateVotes]) => {
+		const candidate = CandidateMap.get(candidateCode)!;
+		partyVotes[candidate.partyCode] += candidateVotes;
+	});
+	const computedBallotBoxResult: ComputedBallotBoxResult = Object.assign(structuredClone(boxResult), {
+		votesByParty: partyVotes,
+		subRegionCode: location.secRegionCode
+	});
+	return computedBallotBoxResult;
 };
 
-export const BoxResultList: BoxResult[] = [];
+function computeElection(electionCode: StrIdT) {
+
+};
 
 
+
+
+/*
+Election:
+  bySex
+  byCandidate
+  byParty
+  byMigration
+*/

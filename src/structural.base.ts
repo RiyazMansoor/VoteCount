@@ -1,33 +1,32 @@
 
-import { Integer, Float, StrId, CodeId } from "./base";
+import { IntegerT, StrIdT, CodeId, SexesT, PartiesT, GeoCoords, CodeMap, IntIdT } from "./base";
 
-export enum RegionType { City, Atoll, Country };
-export enum IslandType { Inhabited, Resort, Industrial, City };
+export enum PriRegionType { City, Atoll, Country };
+export enum SecRegionType { Inhabited, Resort, Industrial, City };
 
-export type RegionInfo = CodeId & {
-	regionType: RegionType,
+export type PriRegion = CodeId & {
+	priRegionType: PriRegionType,
 	nameEn: string,
 	nameMv: string,
 };
-export const RegionList: RegionInfo[] = [];
+export const PriRegionMap: Map<StrIdT, PriRegion> = new Map();
 
-export type IslandInfo = CodeId & {
-	islandType: IslandType,
+export type SecRegion = CodeId & {
+	secRegionType: SecRegionType,
 	nameEn: string,
 	nameMv: string,
-	regionCode: StrId,
+	priRegionCode: StrIdT,
 };
-export const IslandList: IslandInfo[] = [];
+export const SecRegionMap: Map<StrIdT, SecRegion> = new Map();
+export const PriRegionToSecRegionCodeMap: CodeMap = new Map();
 
 export type Location = CodeId & {
-	islandCode: StrId,
+	secRegionCode: StrIdT,
 	address: string,
-	coords: {
-		long: Float,
-		lati: Float,
-	},
+	coords: GeoCoords,
 };
-export const LocationList: Location[] = [];
+export const LocationMap: Map<StrIdT, Location> = new Map();
+export const SecRegionToLocationCodeMap: CodeMap = new Map();
 
 
 export type Party = CodeId & {
@@ -35,34 +34,37 @@ export type Party = CodeId & {
 	nameMv: string,
 	logoUrl: string,
 };
-export const PartyList: Party[] = [];
+export const PartyMap: Map<StrIdT, Party> = new Map();
 
 
 export type Candidate = CodeId & {
 	nameEn: string,
 	nameMv: string,
-	partyCode: StrId,
+	partyCode: PartiesT,
 };
-export const CandidateList = [];
+export const CandidateMap: Map<StrIdT, Candidate> = new Map();
+export const PartyToCandidateCodeMap: CodeMap = new Map();
 
 
 export type Election = CodeId & {
-	code: StrId,
 	nameEn: string,
 	nameMv: string,
-	candidateCodes: StrId[],
-	winnerCount: Integer,
-};
-export const ElectionList: Election[] = [];
-
-
-export type Box = CodeId & {
-	locationCode: StrId,
-	voters: {
-		male: Integer,
-		female: Integer,
+	candidateNumbers: Record<IntIdT, StrIdT>,	// ElectionsMv assigned candidate ordinal number to candidate identifier
+	// ONLY for constituencies, seat codes
+	seatRegionCodes?: {
+		pri: StrIdT,			// city or atoll
+		sec: StrIdT[],			// can be multiple islands
 	},
-	electionCode: StrId,
+	winnerCount: IntegerT,		// constituency elections can have more than 1 winner
 };
-export const BoxList: Box[] = [];
+export const ElectionMap: Map<StrIdT, Election> = new Map();
+
+
+export type BallotBox = CodeId & {
+	electionCode: StrIdT,
+	locationCode: StrIdT,
+	voters: Record<IntIdT, IntegerT>,
+};
+export const BallotBoxMap: Map<StrIdT, BallotBox> = new Map();
+export const ElectionToBallotBoxCodeMap: CodeMap = new Map();
 
