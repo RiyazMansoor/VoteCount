@@ -1,13 +1,13 @@
 
 import { 
-    PriRegionType, PriRegion, PriRegionMap, 
-    SecRegionType, SecRegion, SecRegionMap, 
-    PriRegionToSecRegionCodeMap, SecRegionToLocationCodeMap,
-    Location, LocationMap,
-    Party, PartyMap, 
-    Candidate, CandidateMap, PartyToCandidateCodeMap, 
-    Election, ElectionMap,
-    BallotBox, BallotBoxMap, ElectionToBallotBoxCodeMap,
+    PriRegionType, PriRegion, PriRegionRec, 
+    SecRegionType, SecRegion, SecRegionRec, 
+    PriRegionToSecRegionCodeRec, SecRegionToLocationCodeRec,
+    Location, LocationRec,
+    Party, PartyRec, 
+    Candidate, CandidateRec, PartyToCandidateCodeRec, 
+    Election, ElectionRec,
+    BallotBox, BallotBoxRec, ElectionToBallotBoxCodeRec,
 } from "./structural.base";
 
 
@@ -42,33 +42,33 @@ const BallotBoxList: BallotBox[] = [];
 ////
 
 function prepData(): void {
-    PriRegionList.forEach((priRegion) => PriRegionMap.set(priRegion.code, priRegion));
-    SecRegionList.forEach((secRegion) => SecRegionMap.set(secRegion.code, secRegion));
-    LocationList.forEach((location) => LocationMap.set(location.code, location));
+    PriRegionList.forEach((priRegion) => PriRegionRec[priRegion.code] = priRegion);
+    SecRegionList.forEach((secRegion) => SecRegionRec[secRegion.code] = secRegion);
+    LocationList.forEach((location) => LocationRec[location.code] = location);
     //
-    PartyList.forEach((party) => PartyMap.set(party.code, party));
-    CandidateList.forEach((candidate) => CandidateMap.set(candidate.code, candidate));
+    PartyList.forEach((party) => PartyRec[party.code] = party);
+    CandidateList.forEach((candidate) => CandidateRec[candidate.code] = candidate);
     //
-    ElectionList.forEach((election) => ElectionMap.set(election.code, election));
-    BallotBoxList.forEach((ballotbox) => BallotBoxMap.set(ballotbox.code, ballotbox));
+    ElectionList.forEach((election) => ElectionRec[election.code] = election);
+    BallotBoxList.forEach((ballotbox) => BallotBoxRec[ballotbox.code] = ballotbox);
     ////
-    PriRegionList.forEach((pr) => PriRegionToSecRegionCodeMap.set(pr.code, []));
-    SecRegionList.forEach((sr) => PriRegionToSecRegionCodeMap.get(sr.priRegionCode)!.push(sr.code));
+    PriRegionList.forEach((pr) => PriRegionToSecRegionCodeRec[pr.code] = []);
+    SecRegionList.forEach((sr) => PriRegionToSecRegionCodeRec[sr.priRegionCode]!.push(sr.code));
     //// physical locations
-    SecRegionList.forEach((sr) => SecRegionToLocationCodeMap.set(sr.code, []));
-    LocationList.forEach((loc) => SecRegionToLocationCodeMap.get(loc.secRegionCode)!.push(loc.code));
+    SecRegionList.forEach((sr) => SecRegionToLocationCodeRec[sr.code] = []);
+    LocationList.forEach((loc) => SecRegionToLocationCodeRec[loc.secRegionCode]!.push(loc.code));
     ////
-    PartyList.forEach((party) => PartyToCandidateCodeMap.set(party.code, []));
-    CandidateList.forEach((candidate) => PartyToCandidateCodeMap.get(candidate.partyCode)!.push(candidate.code));
+    PartyList.forEach((party) => PartyToCandidateCodeRec[party.code] = []);
+    CandidateList.forEach((candidate) => PartyToCandidateCodeRec[candidate.partyCode]!.push(candidate.code));
     ////
-    ElectionList.forEach((election) => ElectionToBallotBoxCodeMap.set(election.code, []));
-    BallotBoxList.forEach((ballotbox) => ElectionToBallotBoxCodeMap.get(ballotbox.electionCode)!.push(ballotbox.code));
+    ElectionList.forEach((election) => ElectionToBallotBoxCodeRec[election.code] = []);
+    BallotBoxList.forEach((ballotbox) => ElectionToBallotBoxCodeRec[ballotbox.electionCode]!.push(ballotbox.code));
     //////
     const invalidKeys: string[] = [];
-    invalidKeys.push(...SecRegionList.map((secRegion) => secRegion.priRegionCode).filter((priRegionCode) => !PriRegionMap.has(priRegionCode)));
-    invalidKeys.push(...LocationList.map((location) => location.secRegionCode).filter((secRegionCode) => !SecRegionMap.has(secRegionCode)));
-    invalidKeys.push(...CandidateList.map((candidate) => candidate.partyCode).filter((partyCode) => !PartyMap.has(partyCode)));
-    invalidKeys.push(...BallotBoxList.map((ballotbox) => ballotbox.electionCode).filter((electionCode) => !ElectionMap.has(electionCode)));
+    invalidKeys.push(...SecRegionList.map((secRegion) => secRegion.priRegionCode).filter((priRegionCode) => !PriRegionRec.hasOwnProperty(priRegionCode)));
+    invalidKeys.push(...LocationList.map((location) => location.secRegionCode).filter((secRegionCode) => !SecRegionRec.hasOwnProperty(secRegionCode)));
+    invalidKeys.push(...CandidateList.map((candidate) => candidate.partyCode).filter((partyCode) => !PartyRec.hasOwnProperty(partyCode)));
+    invalidKeys.push(...BallotBoxList.map((ballotbox) => ballotbox.electionCode).filter((electionCode) => !ElectionRec.hasOwnProperty(electionCode)));
     console.log(invalidKeys);
     // TODO throw error if invalidKeys exist;
 };
